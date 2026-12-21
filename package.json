@@ -1,0 +1,26 @@
+{
+  "name": "dead-drop-pipeline-escape",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DEAD DROP - a low-poly mobile FPS built with Three.js and Capacitor",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "android:sync": "npm run build && cap sync android",
+    "android:apk": "cd android && gradlew.bat assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "6.2.1",
+    "playwright-core": "1.49.1",
+    "sharp": "0.33.5",
+    "vite": "6.0.7"
+  }
+}

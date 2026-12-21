@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="290" viewBox="0 0 1000 290">
+  <rect x="10" y="10" width="980" height="270" rx="26" fill="#091824" fill-opacity=".9" stroke="#1ac7bd" stroke-width="8"/>
+  <g opacity=".22" stroke="#1ac7bd" stroke-width="3">
+    <path d="M30 240 C170 70 350 50 500 220 S830 370 970 90" fill="none"/>
+    <path d="M30 220 C170 50 350 30 500 200 S830 350 970 70" fill="none"/>
+    <path d="M30 260 C170 90 350 70 500 240 S830 390 970 110" fill="none"/>
+  </g>
+  <text x="56" y="83" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#ffd05a" letter-spacing="8">CROSS-CANYON TRANSIT</text>
+  <text x="51" y="166" font-family="Arial Black, Arial, sans-serif" font-size="86" font-weight="900" fill="#f5f3e8" letter-spacing="1">SKATE PIPELINE</text>
+  <rect x="56" y="198" width="505" height="48" rx="8" fill="#1ac7bd"/>
+  <text x="308" y="232" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="29" font-weight="900" fill="#071a22" letter-spacing="2">SPRINT  →  SLIDE IN  →  LAUNCH</text>
+  <polygon points="890,160 964,160 964,122 990,175 964,228 964,190 890,190" fill="#ff6754" transform="translate(-24 0)"/>
+  <text x="610" y="252" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#8faeb7" letter-spacing="4">NO FALL DAMAGE</text>
+</svg>
+

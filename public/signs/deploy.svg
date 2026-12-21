@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="200" viewBox="0 0 760 200">
+  <rect x="8" y="8" width="744" height="184" rx="20" fill="#091824" fill-opacity=".92" stroke="#38e4da" stroke-width="8"/>
+  <rect x="34" y="34" width="118" height="132" rx="12" fill="#1ac7bd"/>
+  <text x="93" y="82" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="27" font-weight="900" fill="#071a22">DROP</text>
+  <text x="93" y="138" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="54" font-weight="900" fill="#071a22">01</text>
+  <text x="180" y="91" font-family="Arial Black, Arial, sans-serif" font-size="56" font-weight="900" fill="#f5f3e8" letter-spacing="2">NORTH YARD</text>
+  <text x="183" y="142" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#ffd05a" letter-spacing="5">CP-01 IS SOUTH-WEST</text>
+  <polygon points="655,60 710,60 710,43 742,68 710,93 710,76 655,76" fill="#ff6754"/>
+</svg>
+

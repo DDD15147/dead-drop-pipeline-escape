@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#07131d" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>DEAD DROP // Pipeline Escape</title>
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="DEAD DROP 3D game viewport"></canvas>
+      <div id="ambient-vignette"></div>
+      <div id="damage-overlay"></div>
+      <div id="pickup-flash"></div>
+      <div id="speed-lines" aria-hidden="true"></div>
+      <div id="scope-overlay" aria-hidden="true">
+        <div class="scope-ring"></div>
+        <div class="scope-hline"></div>
+        <div class="scope-vline"></div>
+        <div class="scope-dot"></div>
+      </div>
+
+      <!-- ===================== IN-GAME HUD ===================== -->
+      <div id="hud" class="hidden" aria-hidden="true">
+        <div id="mission-card" class="glass-panel">
+          <div class="mission-top">
+            <span id="objective-index" class="mission-index">OBJ 01 / 04</span>
+            <span id="objective-zone" class="mission-zone">NORTH SECTOR</span>
+          </div>
+          <div class="mission-title-row">
+            <span id="objective-swatch" class="objective-swatch"></span>
+            <div class="mission-copy">
+              <div id="objective-title" class="mission-title">현금 가방 회수</div>
+              <div id="objective-desc" class="mission-desc">북쪽 CP-01 검문소에서 돈가방을 확보하세요.</div>
+            </div>
+          </div>
+          <div class="mission-bottom">
+            <span id="objective-distance" class="objective-distance">CP-01 · 31m</span>
+            <span id="objective-arrow" class="objective-arrow">▲</span>
+          </div>
+          <div id="inventory-chips" class="inventory-chips">
+            <span class="inv-chip" data-item="cash"><i></i>돈가방</span>
+            <span class="inv-chip" data-item="cd"><i></i>QWEN CD</span>
+            <span class="inv-chip" data-item="oil"><i></i>기름통</span>
+          </div>
+        </div>
+
+        <div id="compass-wrap" class="glass-panel" aria-hidden="true">
+          <svg id="compass-svg" viewBox="0 0 360 42" preserveAspectRatio="none">
+            <defs>
+              <clipPath id="compass-clip"><rect x="0" y="0" width="360" height="42" rx="12"/></clipPath>
+            </defs>
+            <g clip-path="url(#compass-clip)">
+              <g id="compass-strip">
+                <g id="compass-ticks"></g>
+                <g id="compass-objective">
+                  <path d="M0 37 L6 29 L12 37 Z" fill="#ffd05a"/>
+                  <circle cx="6" cy="25" r="3.2" fill="#ffd05a"/>
+                </g>
+              </g>
+            </g>
+            <path d="M180 0 L174 7 L186 7 Z" fill="#f4f1e6"/>
+            <line x1="180" y1="8" x2="180" y2="27" stroke="#f4f1e6" stroke-width="1.2" opacity=".85"/>
+          </svg>
+          <span id="compass-bearing" class="compass-bearing">S · 180°</span>
+        </div>
+
+        <div id="minimap-panel" class="glass-panel">
+          <div class="minimap-head">
+            <span>TACTICAL MAP</span>
+            <span id="sector-label">N // 09</span>
+          </div>
+          <svg id="minimap" viewBox="0 0 180 136" aria-label="Tactical minimap">
+            <rect x="0" y="0" width="180" height="136" rx="10" fill="#07131c"/>
+            <rect x="10" y="5" width="160" height="53" rx="3" fill="#1b303d"/>
+            <rect x="10" y="78" width="160" height="53" rx="3" fill="#22293b"/>
+            <!-- canyon / pipeline -->
+            <rect x="5" y="58" width="170" height="20" fill="#0b1721"/>
+            <path d="M7 59 Q90 110 173 59" fill="none" stroke="#d4d8cf" stroke-width="7" stroke-linecap="round"/>
+            <path d="M7 59 Q90 110 173 59" fill="none" stroke="#1ac7bd" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M7 59 Q90 110 173 59" fill="none" stroke="#ff6754" stroke-width="1" stroke-dasharray="3 8" stroke-linecap="round"/>
+            <!-- buildings -->
+            <g fill="#365163">
+              <rect x="12" y="8" width="19" height="16" rx="1"/>
+              <rect x="57" y="8" width="25" height="11" rx="1"/>
+              <rect x="133" y="10" width="20" height="20" rx="1"/>
+              <rect x="15" y="93" width="22" height="24" rx="1"/>
+              <rect x="130" y="97" width="18" height="10" rx="1"/>
+              <rect x="134" y="112" width="18" height="12" rx="1"/>
+              <rect x="61" y="112" width="58" height="10" rx="1" fill="#2f594c"/>
+            </g>
+            <g id="minimap-pickups">
+              <circle id="mm-0" cx="60" cy="103" r="3.8" fill="#ffd05a"/>
+              <circle id="mm-1" cx="111" cy="34" r="3.8" fill="#38e4da"/>
+              <circle id="mm-2" cx="112" cy="102" r="3.8" fill="#ff7564"/>
+              <rect id="mm-3" x="85" y="123" width="10" height="7" rx="2" fill="none" stroke="#8ef09b" stroke-width="2"/>
+            </g>
+            <g id="minimap-enemies"></g>
+            <g id="minimap-player">
+              <circle cx="90" cy="127" r="5" fill="#07131c" stroke="#f4f1e6" stroke-width="1.5"/>
+              <path d="M90 120 L94 130 L90 128 L86 130 Z" fill="#f4f1e6"/>
+            </g>
+          </svg>
+        </div>
+
+        <div id="top-actions">
+          <button id="btn-pause" class="icon-btn" aria-label="일시정지">
+            <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          </button>
+        </div>
+
+        <div id="killfeed" aria-live="polite"></div>
+        <div id="toast" class="toast hidden" role="status">
+          <span id="toast-kicker" class="toast-kicker">CHECKPOINT</span>
+          <strong id="toast-text" class="toast-text">체크포인트 확보</strong>
+        </div>
+
+        <div id="crosshair" aria-hidden="true">
+          <i class="ch ch-top"></i><i class="ch ch-right"></i><i class="ch ch-bottom"></i><i class="ch ch-left"></i><i class="ch-dot"></i>
+        </div>
+        <div id="hitmarker" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+        <div id="ride-hud" class="hidden">
+          <div class="ride-label"><span>SKATE PIPELINE</span><b>활강 중</b></div>
+          <div class="ride-speed"><span id="ride-speed-value">000</span><small>KM/H</small></div>
+          <div class="ride-bar"><i id="ride-progress"></i></div>
+          <div class="ride-tip">점프 버튼 = 공중 런치</div>
+        </div>
+
+        <div id="extract-hud" class="hidden">
+          <div class="extract-title"><span class="pulse-dot"></span> EXTRACTION IN PROGRESS</div>
+          <div class="extract-bar"><i id="extract-progress"></i></div>
+          <div id="extract-tip">영역을 벗어나지 마세요</div>
+        </div>
+
+        <div id="vitals" class="glass-panel">
+          <div class="vitals-head">
+            <span class="vitals-cross">+</span>
+            <span>VITALS</span>
+            <b id="health-value">100</b>
+          </div>
+          <div class="health-track"><i id="health-fill"></i></div>
+          <div class="vitals-foot">
+            <span id="stance-label">STANDING</span>
+            <span id="speed-label">0.0 m/s</span>
+          </div>
+        </div>
+
+        <!-- Left virtual joystick -->
+        <div id="joystick-zone" aria-label="이동 조이스틱">
+          <div id="joystick-base">
+            <span class="joy-ring r1"></span>
+            <span class="joy-ring r2"></span>
+            <span class="joy-dir n">W</span><span class="joy-dir e">D</span><span class="joy-dir s">S</span><span class="joy-dir w">A</span>
+            <span class="joy-sprint">SPRINT</span>
+            <div id="joystick-knob">
+              <svg viewBox="0 0 40 40"><path d="M20 7 L31 21 H24 V33 H16 V21 H9 Z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weapon / ammo readout -->
+        <div id="weapon-card" class="glass-panel">
+          <div id="weapon-icon" class="weapon-icon">
+            <svg id="weapon-svg-rifle" viewBox="0 0 160 54">
+              <path d="M8 25 H38 L47 20 H112 L121 25 H152 V32 H122 L116 36 H103 L99 47 H88 L86 35 H69 L60 41 H50 L43 34 H8 Z" fill="#e9eee8"/>
+              <rect x="54" y="14" width="42" height="6" rx="1" fill="#ffd05a"/>
+              <rect x="104" y="15" width="18" height="5" rx="1" fill="#38e4da"/>
+              <path d="M42 33 H54 L50 51 H38 Z" fill="#ffd05a"/>
+              <rect x="10" y="21" width="27" height="4" fill="#6e8791"/>
+            </svg>
+            <svg id="weapon-svg-pistol" viewBox="0 0 160 54" class="hidden">
+              <path d="M42 12 H132 V25 H111 L105 31 L100 49 H75 L70 33 H57 L51 29 H42 Z" fill="#e9eee8"/>
+              <rect x="52" y="15" width="57" height="4" fill="#ffd05a"/>
+              <rect x="118" y="10" width="10" height="4" fill="#38e4da"/>
+              <rect x="36" y="14" width="13" height="14" rx="2" fill="#6e8791"/>
+            </svg>
+          </div>
+          <div class="weapon-copy">
+            <span id="weapon-name">VK-9 CARBINE</span>
+            <div class="ammo-line"><b id="ammo-mag">30</b><i>/</i><span id="ammo-reserve">120</span></div>
+          </div>
+          <div id="reload-hint" class="reload-hint hidden">RELOADING</div>
+        </div>
+
+        <!-- Touch action buttons -->
+        <button id="btn-fire" class="touch-btn btn-fire" aria-label="사격">
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="5"/><path d="M24 3 V12 M24 36 V45 M3 24 H12 M36 24 H45" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          <span>FIRE</span>
+        </button>
+        <button id="btn-ads" class="touch-btn btn-ads" aria-label="조준">
+          <svg viewBox="0 0 40 40"><path d="M20 5 V13 M20 27 V35 M5 20 H13 M27 20 H35" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="20" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="20" cy="20" r="2"/></svg>
+          <span>AIM</span>
+        </button>
+        <button id="btn-reload" class="touch-btn btn-reload" aria-label="재장전">
+          <svg viewBox="0 0 40 40"><path d="M31 14 A13 13 0 1 0 33 25" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M31 6 V15 H22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>RELOAD</span>
+        </button>
+        <button id="btn-jump" class="touch-btn btn-jump" aria-label="점프">
+          <svg viewBox="0 0 40 40"><path d="M10 24 L20 13 L30 24 M10 33 H30" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>JUMP</span>
+        </button>
+        <button id="btn-crouch" class="touch-btn btn-crouch" aria-label="앉기">
+          <svg viewBox="0 0 40 40"><circle cx="20" cy="10" r="4"/><path d="M20 16 V25 L10 30 H29 M20 25 L28 34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>CROUCH</span>
+        </button>
+        <button id="btn-slide" class="touch-btn btn-slide" aria-label="슬라이딩">
+          <svg viewBox="0 0 44 40"><path d="M4 29 H29 C34 29 37 25 37 21 H43" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 36 H35 M29 8 L21 16 H28 L24 23 L37 14 H30 Z" fill="currentColor"/></svg>
+          <span>SLIDE</span>
+        </button>
+        <button id="btn-switch" class="touch-btn btn-switch" aria-label="무기 교체">
+          <svg viewBox="0 0 40 40"><path d="M8 15 H30 L24 9 M32 25 H10 L16 31" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>SWAP</span>
+        </button>
+
+        <div id="hurt-direction" aria-hidden="true"></div>
+      </div>
+
+      <!-- ===================== TITLE / LOBBY ===================== -->
+      <section id="title-screen" class="screen title-screen">
+        <div class="title-noise"></div>
+        <div class="title-shell">
+          <div class="title-hero">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> BLACKSITE 09 <i>/</i> ESCAPE PROTOCOL</div>
+            <div class="logo-lockup">
+              <h1>DEAD<br /><span>DROP</span><sup>09</sup></h1>
+              <div class="logo-stamp">SOLO<br /><b>FPS</b></div>
+            </div>
+            <p class="tagline">파이프라인을 가로질러, <strong>살아서 탈출하라.</strong></p>
+            <div class="hero-tags">
+              <span><i class="tag-dot teal"></i> 3D LOW-POLY</span>
+              <span><i class="tag-dot coral"></i> ZOMBIES + RIVALS</span>
+              <span><i class="tag-dot yellow"></i> OFFLINE SOLO</span>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <svg viewBox="0 45 560 150" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081724"/><stop offset=".6" stop-color="#16344a"/><stop offset="1" stop-color="#f08a62"/></linearGradient>
+                  <linearGradient id="pipeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#74858e"/><stop offset=".5" stop-color="#eef0e6"/><stop offset="1" stop-color="#8d9da1"/></linearGradient>
+                  <clipPath id="artClip"><rect x="0" y="45" width="560" height="150" rx="24"/></clipPath>
+                </defs>
+                <g clip-path="url(#artClip)">
+                  <rect x="0" y="45" width="560" height="150" fill="url(#skyGrad)"/>
+                  <g fill="#d7faf3" opacity=".5"><circle cx="238" cy="66" r="1.1"/><circle cx="282" cy="82" r="1.3"/><circle cx="334" cy="63" r="1"/><circle cx="488" cy="67" r="1.1"/><circle cx="378" cy="74" r=".9"/><circle cx="196" cy="80" r=".9"/></g>
+                  <circle cx="430" cy="96" r="46" fill="#ffbf78" opacity=".94"/>
+                  <circle cx="430" cy="96" r="61" fill="none" stroke="#ffcf94" stroke-width="1.4" opacity=".42"/>
+                  <g fill="#0c2130">
+                    <rect x="20" y="103" width="42" height="70"/><rect x="72" y="76" width="56" height="97"/><rect x="138" y="112" width="34" height="61"/>
+                    <rect x="480" y="90" width="38" height="83"/><rect x="522" y="112" width="44" height="61"/><rect x="0" y="128" width="24" height="45"/>
+                  </g>
+                  <g fill="#ffd05a"><rect x="81" y="88" width="12" height="5"/><rect x="102" y="88" width="12" height="5"/><rect x="81" y="108" width="12" height="5"/><rect x="102" y="108" width="12" height="5"/><rect x="31" y="116" width="8" height="5"/><rect x="47" y="116" width="8" height="5"/></g>
+                  <g fill="#38e4da"><rect x="489" y="103" width="9" height="5"/><rect x="508" y="103" width="4" height="5"/><rect x="147" y="124" width="10" height="4"/><rect x="20" y="70" width="70" height="2" opacity=".5"/></g>
+                  <!-- half-pipe transit arc -->
+                  <path d="M-15 142 Q280 204 575 142 L575 165 Q280 250 -15 165 Z" fill="url(#pipeGrad)"/>
+                  <path d="M-10 146 Q280 196 570 146" fill="none" stroke="#1ac7bd" stroke-width="7" stroke-linecap="round"/>
+                  <path d="M-10 137 Q280 180 570 137" fill="none" stroke="#ff6754" stroke-width="4" stroke-dasharray="12 10" opacity=".92"/>
+                  <path d="M30 141 Q280 191 530 141" fill="none" stroke="#ffd05a" stroke-width="3" stroke-linecap="round" opacity=".86"/>
+                  <!-- skater launch icon -->
+                  <g transform="translate(258 94) rotate(-14)">
+                    <rect x="-59" y="35" width="118" height="9" rx="4.5" fill="#ffd05a"/>
+                    <circle cx="-34" cy="43" r="5" fill="#0a1923"/><circle cx="34" cy="43" r="5" fill="#0a1923"/>
+                    <path d="M-8 -13 L9 -13 L18 13 L35 13 L36 35 L-10 35 L-2 14 L-20 14 L-27 30 L-42 26 Z" fill="#f5f1e5"/>
+                    <path d="M8 -13 L17 -26 L31 -22 L21 -6 Z" fill="#38e4da"/>
+                    <circle cx="4" cy="-24" r="9" fill="#ffd05a"/>
+                    <path d="M-3 -21 H18 L13 -16 H1 Z" fill="#0b1b25"/>
+                  </g>
+                  <g stroke="#f6f0df" stroke-linecap="round" opacity=".58">
+                    <path d="M40 112 L105 101" stroke-width="3"/><path d="M55 130 L111 121" stroke-width="2"/><path d="M462 128 L526 118" stroke-width="3"/><path d="M470 143 L517 136" stroke-width="2"/>
+                  </g>
+                  <rect x="52" y="58" width="186" height="27" rx="13.5" fill="#07131d" fill-opacity=".82" stroke="#30c9c0" stroke-width="1.5"/>
+                  <circle cx="70" cy="71.5" r="5" fill="#ff6754"/>
+                  <text x="84" y="76" font-family="Arial Black, Arial, sans-serif" font-size="12.2" font-weight="900" fill="#eef4ed" letter-spacing="1.9">PIPE RIDE // 100 KM/H</text>
+                  <line x1="0" y1="184" x2="560" y2="184" stroke="#63ffef" stroke-opacity=".18"/>
+                  <line x1="280" y1="168" x2="280" y2="195" stroke="#63ffef" stroke-opacity=".15"/>
+                </g>
+              </svg>
+            </div>
+            <div class="cta-row">
+              <button id="btn-start" class="cta-btn">
+                <span class="cta-icon"><svg viewBox="0 0 24 24"><path d="M7 4 L20 12 L7 20 Z"/></svg></span>
+                <span class="cta-copy"><b>작전 시작</b><small>DEPLOY TO NORTH YARD</small></span>
+                <span class="cta-arrow">→</span>
+              </button>
+              <div class="cta-note"><kbd>ENTER</kbd> 또는 버튼으로 시작<br /><span id="input-mode-label">TOUCH CONTROLS READY</span></div>
+            </div>
+          </div>
+
+          <aside class="title-side">
+            <div class="brief-panel glass-panel">
+              <div class="panel-kicker"><span>MISSION BRIEF</span><b>ONE-WAY ESCAPE · 3 CHECKPOINTS</b></div>
+              <div class="brief-steps">
+                <div class="brief-step" data-step="0"><span class="step-no">01</span><div><b>돈가방 회수</b><small>NORTH · CP-01</small></div><em>₩</em></div>
+                <div class="brief-step" data-step="1"><span class="step-no">02</span><div><b>'Qwen 5 35B a3B with JEPA' CD</b><small>SOUTH · CP-02 · 파이프라인 건너기</small></div><em>◉</em></div>
+                <div class="brief-step" data-step="2"><span class="step-no">03</span><div><b>기름통 회수</b><small>NORTH · CP-03 · 다시 건너기</small></div><em>!</em></div>
+                <div class="brief-step" data-step="3"><span class="step-no">04</span><div><b>탈출 게이트</b><small>SOUTH · 2.4초간 탈출 진행</small></div><em>➜</em></div>
+              </div>
+              <div class="pipeline-tip">
+                <div class="pipeline-glyph" aria-hidden="true">
+                  <svg viewBox="0 0 120 42"><path d="M4 6 Q60 86 116 6" fill="none" stroke="#d4d8cf" stroke-width="5" stroke-linecap="round"/><path d="M8 7 Q60 74 112 7" fill="none" stroke="#1ac7bd" stroke-width="2.2" stroke-linecap="round"/><circle cx="28" cy="16" r="5" fill="#ffd05a"/><path d="M86 8 L103 16 L86 24 Z" fill="#ff6754"/></svg>
+                </div>
+                <p><b>SKATE PIPELINE</b><span>전력질주 후 <kbd>SLIDE</kbd>로 뛰어들면 반대편으로 활강 발사됩니다. 낙하 데미지 없음.</span></p>
+              </div>
+            </div>
+
+            <div class="settings-panel glass-panel">
+              <div class="settings-top">
+                <label class="sens-control" for="sensitivity-range">
+                  <span>시점 민감도</span>
+                  <input id="sensitivity-range" type="range" min="0.45" max="2.2" step="0.05" value="1.05" />
+                  <output id="sensitivity-value">1.05</output>
+                </label>
+                <button id="quality-toggle" class="mini-toggle" type="button"><span>그래픽</span><b>선명</b></button>
+                <button id="sound-toggle" class="mini-toggle" type="button"><span>사운드</span><b>ON</b></button>
+              </div>
+              <div class="control-grid desktop-controls">
+                <span><kbd>WASD</kbd> 이동</span><span><kbd>MOUSE</kbd> 시점</span><span><kbd>LMB</kbd> 사격</span><span><kbd>RMB</kbd> 조준</span>
+                <span><kbd>SHIFT</kbd> 전력질주</span><span><kbd>CTRL</kbd> 슬라이딩</span><span><kbd>SPACE</kbd> 점프</span><span><kbd>C</kbd> 앉기</span>
+                <span><kbd>R</kbd> 재장전</span><span><kbd>Q</kbd> 무기 교체</span><span><kbd>ESC</kbd> 일시정지</span>
+              </div>
+              <div class="control-grid touch-controls">
+                <span><kbd>왼쪽 패드</kbd> 이동·전력질주</span><span><kbd>화면 드래그</kbd> 시점</span><span><kbd>FIRE</kbd> 사격</span><span><kbd>AIM</kbd> 조준 토글</span>
+                <span><kbd>SLIDE</kbd> 슬라이딩</span><span><kbd>JUMP</kbd> 점프</span><span><kbd>CROUCH</kbd> 앉기</span><span><kbd>RELOAD</kbd> 재장전</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+        <div class="title-footer"><span>BUILD 1.0.0 · ANDROID / WEBGL</span><span>NO DOWNLOAD · NO ACCOUNT · JUST ESCAPE</span></div>
+      </section>
+
+      <!-- ===================== PAUSE ===================== -->
+      <section id="pause-screen" class="screen modal-screen hidden">
+        <div class="modal-card glass-panel pause-card">
+          <div class="modal-kicker">OPERATION PAUSED</div>
+          <h2>작전 중지</h2>
+          <p id="pause-objective" class="modal-sub">현재 목표 · 현금 가방 회수</p>
+          <div class="pause-stats">
+            <div><span>시간</span><b id="pause-time">00:00</b></div>
+            <div><span>처치</span><b id="pause-kills">0</b></div>
+            <div><span>남은 물품</span><b id="pause-items">0 / 3</b></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn-primary">계속하기 <small>RESUME</small></button>
+            <button id="btn-restart" class="btn-secondary">처음부터 <small>RESTART</small></button>
+            <button id="btn-pause-settings" class="btn-ghost">사운드 <b id="pause-sound-label">ON</b></button>
+            <button id="btn-pause-title" class="btn-ghost">타이틀 <small>TITLE</small></button>
+          </div>
+          <div class="pause-controls">
+            <span><kbd>왼쪽 패드</kbd> 이동</span><span><kbd>드래그</kbd> 시점</span><span><kbd>SLIDE</kbd> 파이프 진입</span><span><kbd>JUMP</kbd> 점프/런치</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== END ===================== -->
+      <section id="end-screen" class="screen modal-screen hidden">
+        <div class="modal-card glass-panel end-card">
+          <div id="end-kicker" class="modal-kicker">EXTRACTION COMPLETE</div>
+          <h2 id="end-title">탈출 성공</h2>
+          <p id="end-subtitle" class="modal-sub">모든 물품을 확보하고 탈출했습니다.</p>
+          <div class="end-rank-row">
+            <div id="end-rank" class="end-rank">S</div>
+            <div class="end-result-copy">
+              <span id="end-status-line">MISSION ACCOMPLISHED</span>
+              <b id="end-score">SCORE 000000</b>
+            </div>
+          </div>
+          <div class="end-stats">
+            <div><span>클리어 시간</span><b id="end-time">00:00</b></div>
+            <div><span>처치</span><b id="end-kills">0</b></div>
+            <div><span>정확도</span><b id="end-accuracy">0%</b></div>
+            <div><span>최고 활강 속도</span><b id="end-speed">0 km/h</b></div>
+            <div><span>헤드샷</span><b id="end-headshots">0</b></div>
+            <div><span>파이프라인 활강</span><b id="end-rides">0회</b></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-again" class="btn-primary">다시 도전 <small>REDEPLOY</small></button>
+            <button id="btn-end-title" class="btn-secondary">타이틀로 <small>TITLE</small></button>
+          </div>
+        </div>
+      </section>
+
+      <div id="rotate-notice">
+        <div class="rotate-icon">
+          <svg viewBox="0 0 80 80"><rect x="19" y="8" width="42" height="64" rx="8" fill="none" stroke="#f4f1e6" stroke-width="4"/><circle cx="40" cy="62" r="2.5" fill="#f4f1e6"/><path d="M67 30 A29 29 0 0 1 69 51 M57 23 L68 30 L69 17" fill="none" stroke="#38e4da" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <b>가로로 돌려주세요</b>
+        <span>DEAD DROP은 가로 화면에 최적화되어 있습니다.</span>
+      </div>
+
+      <div id="boot-loading">
+        <div class="boot-logo">DEAD <span>DROP</span></div>
+        <div class="boot-bar"><i></i></div>
+        <small>BLACKSITE 09 초기화 중...</small>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
+
+

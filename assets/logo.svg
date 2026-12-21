@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b2232"/><stop offset=".62" stop-color="#102f43"/><stop offset="1" stop-color="#2a2230"/></linearGradient>
+    <linearGradient id="pipe" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3f0e5"/><stop offset="1" stop-color="#9fb0b0"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="14" stdDeviation="10" flood-color="#000" flood-opacity=".38"/></filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="372" cy="126" r="74" fill="#ffbd78" opacity=".95"/>
+  <circle cx="372" cy="126" r="96" fill="none" stroke="#ffcf94" stroke-width="5" opacity=".38"/>
+  <g fill="#0b2332">
+    <rect x="32" y="148" width="64" height="190"/><rect x="106" y="102" width="74" height="236"/><rect x="190" y="174" width="42" height="164"/>
+    <rect x="398" y="160" width="66" height="178"/><rect x="462" y="206" width="50" height="132"/>
+  </g>
+  <g fill="#ffd05a"><rect x="118" y="124" width="17" height="9"/><rect x="146" y="124" width="17" height="9"/><rect x="118" y="155" width="17" height="9"/><rect x="146" y="155" width="17" height="9"/><rect x="48" y="176" width="13" height="8"/><rect x="72" y="176" width="13" height="8"/></g>
+  <g fill="#38e4da"><rect x="412" y="184" width="14" height="8"/><rect x="437" y="184" width="14" height="8"/></g>
+  <g filter="url(#shadow)">
+    <path d="M-30 312 Q256 626 542 312 L542 348 Q256 708 -30 348 Z" fill="url(#pipe)"/>
+    <path d="M-24 320 Q256 612 536 320" fill="none" stroke="#1ac7bd" stroke-width="18" stroke-linecap="round"/>
+    <path d="M-18 292 Q256 548 530 292" fill="none" stroke="#ff6754" stroke-width="10" stroke-dasharray="28 22" stroke-linecap="round"/>
+    <path d="M28 298 Q256 522 484 298" fill="none" stroke="#ffd05a" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(252 230) rotate(-14)" filter="url(#shadow)">
+    <rect x="-98" y="70" width="196" height="17" rx="8.5" fill="#ffd05a"/>
+    <circle cx="-57" cy="82" r="10" fill="#091823"/><circle cx="57" cy="82" r="10" fill="#091823"/>
+    <path d="M-14 -30 L17 -30 L34 24 L68 24 L70 66 L-22 66 L-4 24 L-44 24 L-57 56 L-86 48 Z" fill="#f7f2e7"/>
+    <path d="M15 -30 L32 -57 L60 -49 L39 -12 Z" fill="#38e4da"/>
+    <circle cx="8" cy="-52" r="18" fill="#ffd05a"/>
+    <path d="M-8 -46 H37 L27 -35 H0 Z" fill="#0b1b25"/>
+  </g>
+  <rect x="48" y="44" width="226" height="120" rx="28" fill="#07131d" fill-opacity=".92" stroke="#38e4da" stroke-width="5"/>
+  <text x="161" y="93" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="44" font-weight="900" fill="#f7f4e9" letter-spacing="1">DEAD</text>
+  <text x="161" y="143" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="48" font-weight="900" fill="#ffd05a" letter-spacing="3">DROP</text>
+  <rect x="364" y="422" width="112" height="40" rx="14" fill="#ff6754"/>
+  <text x="420" y="450" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="22" font-weight="900" fill="#1a0c0e" letter-spacing="2">PIPE 09</text>
+</svg>

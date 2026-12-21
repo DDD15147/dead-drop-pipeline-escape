@@ -1,0 +1,11 @@
+{
+  "appId": "com.deaddrop.pipeline",
+  "appName": "DEAD DROP",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#07131d",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

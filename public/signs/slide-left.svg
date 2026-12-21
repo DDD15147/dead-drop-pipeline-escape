@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="200" viewBox="0 0 760 200">
+  <rect x="8" y="8" width="744" height="184" rx="20" fill="#0a1822" fill-opacity=".9" stroke="#ffd05a" stroke-width="8"/>
+  <polygon points="52,100 142,42 142,78 218,78 218,122 142,122 142,158" fill="#ffd05a"/>
+  <text x="250" y="88" font-family="Arial Black, Arial, sans-serif" font-size="62" font-weight="900" fill="#f7f4e8" letter-spacing="2">SLIDE ZONE</text>
+  <text x="254" y="139" font-family="Arial Black, Arial, sans-serif" font-size="29" font-weight="900" fill="#38e4da" letter-spacing="4">RUN → SLIDE → DROP IN</text>
+  <rect x="254" y="156" width="448" height="8" rx="4" fill="#ff6754"/>
+</svg>
+

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.tooling/
+.apk-work/
+test-artifacts/
+.web-server.pid
+install-sdk.bat
+*.log
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+android/.idea/
+.idea/
+*.iml
+download.webp
